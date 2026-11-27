@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Simulador Parcial SQL &amp; Bases de Datos — 40 Preguntas</title>
+
+  <!-- Inline SVG App Icon (Android Home Screen & Tab) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cellipse cx='32' cy='18' rx='18' ry='7' fill='%2306B6D4'/%3E%3Cpath d='M14 18v12c0 3.9 8.1 7 18 7s18-3.1 18-7V18' fill='none' stroke='%2338BDF8' stroke-width='3.5'/%3E%3Cpath d='M14 30v14c0 3.9 8.1 7 18 7s18-3.1 18-7V30' fill='none' stroke='%2338BDF8' stroke-width='3.5'/%3E%3C/svg%3E" />
+
+  <!-- Fonts with clean mobile fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            sql: {
+              bg: '#0D1321',
+              bar: '#1E293B',
+              kw: '#38BDF8',
+              str: '#4ADE80',
+              num: '#F472B6',
+              fn: '#FACC15',
+              cmt: '#94A3B8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html.dark { color-scheme: dark; }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Roboto, sans-serif;
+      padding-top: var(--safe-top);
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', Roboto, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Smooth micro-animations */
+    @keyframes slideInCard {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-card { animation: slideInCard 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-shake { animation: shakeWrong 0.34s ease; }
+
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+    .anim-pop { animation: popCorrect 0.28s ease; }
+
+    /* Mobile-friendly sticky thumb bar */
+    .bottom-dock {
+      padding-bottom: calc(0.75rem + var(--safe-bottom));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Option button active feedback for Android touch */
+    .opt-btn {
+      transition: transform 0.12s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    /* Custom slim scrollbar for horizontal SQL & table scroll on Android */
+    .slim-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
+    .slim-scroll::-webkit-scrollbar-track { background: transparent; }
+    .slim-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    /* Ring animation */
+    #scoreRingProgress {
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyan-500/30">
+
+  <!-- ===================================================================== -->
+  <!-- TOP APP BAR (COMPACT, MOBILE-FIRST)                                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 glass-nav bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand / Home -->
+      <button id="btnGoHome" type="button" class="flex items-center gap-2.5 text-left min-w-0 active:opacity-80 transition">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="5" rx="8" ry="3"/>
+            <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+            <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-cyan-400 leading-none">Práctica Prof. II</p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight mt-0.5">Simulador SQL</p>
+        </div>
+      </button>
+
+      <!-- Utility Controls (Haptics, Sound, Theme) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Vibration Toggle (Android) -->
+        <button id="btnVibrateToggle" type="button" aria-label="Alternar vibración" title="Vibración táctil Android"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <svg id="vibOnIcon" class="w-4 h-4 text-sky-600 dark:text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="7" y="4" width="10" height="16" rx="2"/>
+            <path stroke-linecap="round" d="M3 8v8M21 8v8"/>
+          </svg>
+          <svg id="vibOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="7" y="4" width="10" height="16" rx="2"/>
+            <path stroke-linecap="round" d="M3 3l18 18"/>
+          </svg>
+        </button>
+
+        <!-- Sound Toggle (Web Audio API) -->
+        <button id="btnSoundToggle" type="button" aria-label="Alternar sonido" title="Sonidos interactivos (Web Audio API)"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <svg id="sndOnIcon" class="w-4 h-4 text-sky-600 dark:text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+          </svg>
+          <svg id="sndOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btnThemeToggle" type="button" aria-label="Cambiar tema" title="Modo Claro / Oscuro"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <svg id="sunIcon" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 text-indigo-600 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Quiz HUD (only visible while playing) -->
+    <div id="quizHud" class="hidden border-t border-slate-200/70 dark:border-slate-800/90 bg-slate-50/90 dark:bg-slate-900/95">
+      <div class="max-w-3xl mx-auto px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="hudSectionPill" class="px-2 py-0.5 rounded-md font-bold text-[11px] bg-sky-100 text-sky-800 dark:bg-cyan-500/20 dark:text-cyan-300 truncate">
+            Sección I
+          </span>
+          <span id="hudProgressText" class="font-bold text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap">
+            1 / 40
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0 font-semibold tabular-nums">
+          <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400" title="Aciertos">
+            <span>✓</span><span id="hudHits">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400" title="Errores">
+            <span>✕</span><span id="hudMisses">0</span>
+          </span>
+          <span id="hudStreakWrap" class="hidden sm:inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400" title="Racha actual">
+            <span>🔥</span><span id="hudStreak">0</span>
+          </span>
+          <span id="hudTimer" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">00:00</span>
+        </div>
+      </div>
+      <!-- Thin Progress Bar -->
+      <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+        <div id="hudProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-5 py-5 pb-28">
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: HOME / MODE SELECTOR                                      -->
+    <!-- =================================================================== -->
+    <section id="screenHome" class="space-y-5 anim-card">
+
+      <!-- Hero Card -->
+      <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-cyan-500/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-bold">
+            <span>⚡</span>
+            <span>Banco Oficial • 40 Preguntas • Orden Aleatorio</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Simulador de Parcial:<br class="sm:hidden" /> Bases de Datos &amp; MySQL
+          </h1>
+
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+            Entrená con las 40 preguntas reales divididas en las 3 secciones del parcial. Cada partida desordena las preguntas y muestra el esquema <code class="px-1.5 py-0.5 rounded bg-white/10 text-cyan-300 font-mono text-[11px]">productos</code> directamente en las consultas prácticas.
+          </p>
+
+          <!-- Personal Stats Row -->
+          <div class="grid grid-cols-3 gap-2.5 pt-2">
+            <div class="rounded-2xl bg-white/8 border border-white/10 p-3 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Mejor Nota</p>
+              <p id="statBestScore" class="text-lg sm:text-xl font-extrabold text-cyan-300 tabular-nums mt-0.5">—</p>
+            </div>
+            <div class="rounded-2xl bg-white/8 border border-white/10 p-3 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Último Intento</p>
+              <p id="statLastScore" class="text-lg sm:text-xl font-extrabold text-white tabular-nums mt-0.5">—</p>
+            </div>
+            <div class="rounded-2xl bg-white/8 border border-white/10 p-3 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Partidas</p>
+              <p id="statAttempts" class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums mt-0.5">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Play CTA: Full Midterm by Sections (Shuffled inside each section) -->
+      <button
+        id="btnPlayFull"
+        type="button"
+        class="w-full rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white p-4 sm:p-5 shadow-lg shadow-sky-500/20 flex items-center justify-between gap-3 active:scale-[0.985] transition text-left"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold uppercase tracking-wider mb-1">
+            Recomendado • Igual al parcial
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold leading-snug">Simulacro Completo por Secciones</h2>
+          <p class="text-xs text-sky-100 mt-0.5">40 preguntas (Sec. I → Sec. II → Sec. III), desordenadas dentro de cada sección</p>
+        </div>
+        <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Individual Section Modes -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Practicar por Sección o Mezcla Total</h3>
+          <span class="text-[11px] text-slate-400">Siempre desordenadas</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Section 1 -->
+          <button data-mode="sec1" class="mode-card text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-cyan-500 p-4 shadow-sm active:scale-[0.985] transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300">SECCIÓN I</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">8 preguntas</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Fundamentos y Normalización</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tablas, tuplas, claves primarias, 1FN, 2FN y 3FN.</p>
+          </button>
+
+          <!-- Section 2 -->
+          <button data-mode="sec2" class="mode-card text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-cyan-500 p-4 shadow-sm active:scale-[0.985] transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300">SECCIÓN II</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">8 preguntas</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Tipos de Datos, LDD/LMD y NoSQL</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">DECIMAL, CHAR/VARCHAR, DATE, DDL, DML y NoSQL.</p>
+          </button>
+
+          <!-- Section 3 -->
+          <button data-mode="sec3" class="mode-card text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-cyan-500 p-4 shadow-sm active:scale-[0.985] transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">SECCIÓN III</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">24 preguntas</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Práctica y Consultas MySQL</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Código SQL interactivo con tabla <code class="font-mono text-[11px]">productos</code> integrada.</p>
+          </button>
+
+          <!-- Full Chaos Mix -->
+          <button data-mode="mix" class="mode-card text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 p-4 shadow-sm active:scale-[0.985] transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">MEZCLA TOTAL</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">40 preguntas</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Desafío Aleatorio Global</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mezcla teoría, NoSQL y código MySQL sin orden de sección.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Settings Card -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <label class="flex items-center gap-3 cursor-pointer select-none">
+          <input id="chkShuffleOpts" type="checkbox" checked class="w-5 h-5 rounded accent-sky-600 cursor-pointer" />
+          <div>
+            <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Mezclar el orden de las opciones</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Evita memorizar la letra (a, b, c) y entrena comprensión real</p>
+          </div>
+        </label>
+        <button id="btnClearStats" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 self-end sm:self-center transition">
+          Reiniciar historial
+        </button>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: ACTIVE QUIZ QUESTION                                      -->
+    <!-- =================================================================== -->
+    <section id="screenQuiz" class="hidden space-y-4">
+
+      <!-- Section Transition Pill (shown when entering a new section in Full Mode) -->
+      <div id="sectionBanner" class="hidden rounded-2xl bg-gradient-to-r from-sky-500/15 to-indigo-500/15 border border-sky-400/30 px-4 py-2.5 flex items-center justify-between gap-2 anim-card">
+        <div class="min-w-0">
+          <p id="sectionBannerLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-cyan-300"></p>
+          <p id="sectionBannerDesc" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate"></p>
+        </div>
+        <span id="sectionBannerCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"></span>
+      </div>
+
+      <!-- Main Question Card -->
+      <article id="questionCard" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 anim-card">
+
+        <!-- Metadata Row: Type Badge + Original PDF Ref -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="qTypeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold"></span>
+          <span id="qOrigNumber" class="text-[11px] font-mono font-semibold text-slate-400 dark:text-slate-500"></span>
+        </div>
+
+        <!-- Question Prompt -->
+        <h2 id="qText" class="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white leading-snug"></h2>
+
+        <!-- Always-visible Reference Table (`productos`) for Section III SQL Questions -->
+        <div id="refTableWrap" class="hidden rounded-2xl border border-cyan-500/30 bg-cyan-50/60 dark:bg-cyan-950/25 overflow-hidden">
+          <button
+            id="btnToggleRefTable"
+            type="button"
+            class="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left bg-cyan-100/70 dark:bg-cyan-950/60 border-b border-cyan-500/20"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span>
+              <span class="text-[11px] sm:text-xs font-extrabold text-cyan-900 dark:text-cyan-300 truncate">
+                Esquema de referencia — Tabla: productos (5 filas)
+              </span>
+            </div>
+            <span id="refTableToggleLbl" class="text-[11px] font-bold text-cyan-700 dark:text-cyan-400 shrink-0">Ocultar ▲</span>
+          </button>
+          <div id="refTableBody" class="overflow-x-auto slim-scroll">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
+              <thead>
+                <tr class="bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-b border-cyan-500/20 font-mono">
+                  <th class="py-1.5 px-2.5 font-bold text-center">id_prod</th>
+                  <th class="py-1.5 px-2.5 font-bold">nombre</th>
+                  <th class="py-1.5 px-2.5 font-bold">categoria</th>
+                  <th class="py-1.5 px-2.5 font-bold text-right">precio</th>
+                  <th class="py-1.5 px-2.5 font-bold text-center">stock</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cyan-500/10 font-mono text-slate-800 dark:text-slate-200">
+                <tr class="bg-white/40 dark:bg-slate-900/30">
+                  <td class="py-1.5 px-2.5 text-center font-bold text-sky-600 dark:text-cyan-400">1</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap font-sans font-medium">Monitor LED 24</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap">Perifericos</td>
+                  <td class="py-1.5 px-2.5 text-right tabular-nums">180.00</td>
+                  <td class="py-1.5 px-2.5 text-center tabular-nums">12</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2.5 text-center font-bold text-sky-600 dark:text-cyan-400">2</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap font-sans font-medium">Teclado Mecanico</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap">Perifericos</td>
+                  <td class="py-1.5 px-2.5 text-right tabular-nums">75.00</td>
+                  <td class="py-1.5 px-2.5 text-center tabular-nums">30</td>
+                </tr>
+                <tr class="bg-white/40 dark:bg-slate-900/30">
+                  <td class="py-1.5 px-2.5 text-center font-bold text-sky-600 dark:text-cyan-400">3</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap font-sans font-medium">Disco SSD 1TB</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap">Almacenamiento</td>
+                  <td class="py-1.5 px-2.5 text-right tabular-nums">110.00</td>
+                  <td class="py-1.5 px-2.5 text-center tabular-nums">8</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2.5 text-center font-bold text-sky-600 dark:text-cyan-400">4</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap font-sans font-medium">Memoria RAM 16GB</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap">Componentes</td>
+                  <td class="py-1.5 px-2.5 text-right tabular-nums">65.00</td>
+                  <td class="py-1.5 px-2.5 text-center tabular-nums">25</td>
+                </tr>
+                <tr class="bg-white/40 dark:bg-slate-900/30">
+                  <td class="py-1.5 px-2.5 text-center font-bold text-sky-600 dark:text-cyan-400">5</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap font-sans font-medium">Mouse Inalambrico</td>
+                  <td class="py-1.5 px-2.5 whitespace-nowrap">Perifericos</td>
+                  <td class="py-1.5 px-2.5 text-right tabular-nums">35.00</td>
+                  <td class="py-1.5 px-2.5 text-center tabular-nums">40</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Custom Inline Table (e.g., Q4 Pedidos_Detalle) -->
+        <div id="inlineTableWrap" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden"></div>
+
+        <!-- MySQL Workbench Syntax-Highlighted Code Block -->
+        <div id="codeWrap" class="hidden rounded-2xl bg-sql-bg border border-slate-700/90 overflow-hidden shadow-md">
+          <div class="px-3.5 py-2 bg-sql-bar border-b border-slate-700/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <span id="codeTitle" class="text-[11px] font-mono font-semibold text-slate-300 truncate">MySQL Workbench</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400 shrink-0">SQL</span>
+          </div>
+          <pre id="codeBody" class="p-3.5 sm:p-4 text-[12px] sm:text-[13px] leading-relaxed font-mono text-slate-100 overflow-x-auto slim-scroll"></pre>
+        </div>
+
+        <!-- Multi-select Helper Instruction -->
+        <p id="multiHint" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl px-3 py-2">
+          Seleccioná <strong>todas</strong> las opciones correctas y luego tocá <strong>Confirmar respuesta</strong> abajo.
+        </p>
+
+        <!-- Answer Options Container -->
+        <div id="optionsContainer" class="space-y-2.5"></div>
+
+        <!-- Immediate Feedback Box -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 border text-xs sm:text-sm space-y-2 anim-card">
+          <div class="flex items-center gap-2 font-extrabold" id="feedbackTitle"></div>
+          <p id="feedbackCorrectSummary" class="hidden text-xs font-semibold"></p>
+          <p id="feedbackExplain" class="text-xs sm:text-[13px] leading-relaxed opacity-95"></p>
+        </div>
+
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: FINAL RESULTS & REVIEW                                    -->
+    <!-- =================================================================== -->
+    <section id="screenResults" class="hidden space-y-5 anim-card">
+
+      <!-- Score Summary Hero -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-6 text-center space-y-4">
+        <span id="resStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+
+        <!-- Circular Progress Ring -->
+        <div class="relative w-40 h-40 mx-auto flex items-center justify-center">
+          <svg class="w-40 h-40 -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="none" class="text-slate-200 dark:text-slate-800"/>
+            <circle id="scoreRingProgress" cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="none"
+              stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="text-emerald-500"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="resPct" class="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">0%</span>
+            <span id="resGrade" class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">Nota: 0.0 / 10</span>
+          </div>
+        </div>
+
+        <p id="resSubtitle" class="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto"></p>
+
+        <!-- 4 Mini Metric Tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Correctas</p>
+            <p id="resHits" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Incorrectas</p>
+            <p id="resMisses" class="text-lg font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Mejor Racha</p>
+            <p id="resBestStreak" class="text-lg font-extrabold text-amber-500 tabular-nums">0</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Tiempo</p>
+            <p id="resTime" class="text-lg font-extrabold text-sky-600 dark:text-cyan-400 font-mono tabular-nums">00:00</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
+          <button id="btnRetryMissed" type="button" class="hidden px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm active:scale-95 transition">
+            Repasar falladas (0)
+          </button>
+          <button id="btnPlayAgain" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm shadow-md active:scale-95 transition">
+            Nuevo simulacro desordenado
+          </button>
+          <button id="btnBackMenu" type="button" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm active:scale-95 transition">
+            Menú principal
+          </button>
+        </div>
+      </div>
+
+      <!-- Breakdown by Section & Question Type -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rendimiento por Sección</h3>
+          <div id="resSectionBars" class="space-y-2.5"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rendimiento por Tipo</h3>
+          <div id="resTypeBars" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Missed Questions Review -->
+      <div id="missedReviewWrap" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Revisión de Preguntas Incorrectas</h3>
+          <span id="missedCountPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300"></span>
+        </div>
+        <div id="missedList" class="space-y-3"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY BOTTOM THUMB ACTION DOCK (ANDROID-OPTIMIZED)                   -->
+  <!-- ===================================================================== -->
+  <div id="bottomDock" class="hidden fixed bottom-0 inset-x-0 z-40 bottom-dock bg-white/92 dark:bg-slate-900/92 border-t border-slate-200/90 dark:border-slate-800 px-3.5 sm:px-5 pt-3">
+    <div class="max-w-3xl mx-auto flex items-center gap-2.5">
+      <button
+        id="btnQuitQuiz"
+        type="button"
+        class="px-3.5 h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition shrink-0"
+      >
+        Salir
+      </button>
+
+      <!-- Multi-select Confirm Button -->
+      <button
+        id="btnConfirmMulti"
+        type="button"
+        disabled
+        class="hidden flex-1 h-12 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-extrabold text-sm shadow-sm active:scale-[0.985] transition"
+      >
+        Confirmar selección
+      </button>
+
+      <!-- Next Question Button -->
+      <button
+        id="btnNextQuestion"
+        type="button"
+        disabled
+        class="flex-1 h-12 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-800 dark:disabled:to-slate-800 disabled:text-slate-500 text-white font-extrabold text-sm shadow-md active:scale-[0.985] transition flex items-center justify-center gap-2"
+      >
+        <span id="btnNextLabel">Respondé para continuar</span>
+        <svg id="btnNextArrow" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT GAME ENGINE                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. VERIFIED QUESTION BANK (40 QUESTIONS)
+    // =========================================================================
+    const QUESTION_BANK = [
+  {
+    "id": 1,
+    "section": 1,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿Cuál de las siguientes definiciones describe con mayor precisión una Base de Datos Relacional?",
+    "options": [
+      "Un archivo de texto plano que almacena variables temporales de ejecución en memoria RAM.",
+      "Una colección organizada de datos estructurados en tablas vinculadas mediante claves, gestionada por un SGBD.",
+      "Un conjunto de documentos JSON independientes sin esquema definido ni integridad referencial.",
+      "Una hoja de cálculo aislada que no permite consultas concurrentes ni control de transacciones."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Una base de datos relacional organiza los datos en tablas (relaciones) conectadas mediante claves primarias y foráneas, administradas por un Sistema de Gestión de Bases de Datos (SGBD)."
+  },
+  {
+    "id": 2,
+    "section": 1,
+    "type": "tf",
+    "shuffleOptions": false,
+    "text": "En el modelo relacional, una \"tupla\" corresponde a una columna o atributo vertical de una tabla, mientras que un \"campo\" representa una fila horizontal completa.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Es Falso porque está invertido: en el modelo relacional, una tupla es una fila horizontal (un registro completo) y un campo o atributo es una columna vertical."
+  },
+  {
+    "id": 3,
+    "section": 1,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿Qué requisito fundamental exige la Primera Forma Normal (1FN) en el diseño de una tabla?",
+    "options": [
+      "Eliminar todas las dependencias transitivas entre atributos no clave.",
+      "Que cada celda contenga únicamente valores atómicos (indivisibles) y no existan grupos repetitivos.",
+      "Que todos los atributos no clave dependan completamente de una clave primaria compuesta.",
+      "Que la tabla contenga al menos dos claves foráneas hacia tablas maestras."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "La 1FN exige atomicidad (un solo valor indivisible por celda) y ausencia de grupos repetitivos. La dependencia completa de clave compuesta es 2FN, y las dependencias transitivas corresponden a 3FN."
+  },
+  {
+    "id": 4,
+    "section": 1,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "Observe la siguiente estructura de la tabla Pedidos_Detalle. ¿Qué forma normal se está violando debido al atributo fecha_pedido?",
+    "inlineTable": {
+      "title": "Tabla: Pedidos_Detalle",
+      "headers": [
+        "id_pedido (PK)",
+        "id_producto (PK)",
+        "fecha_pedido",
+        "cantidad",
+        "precio_unitario"
+      ],
+      "rows": [
+        [
+          "1001",
+          "P-45",
+          "2026-05-10",
+          "3",
+          "150.00"
+        ]
+      ]
+    },
+    "options": [
+      "Primera Forma Normal (1FN), porque la fecha no es un dato atómico.",
+      "Segunda Forma Normal (2FN), porque fecha_pedido depende parcialmente solo de id_pedido y no de toda la clave primaria compuesta.",
+      "Tercera Forma Normal (3FN), porque existe una dependencia transitiva entre cantidad y fecha_pedido.",
+      "Ninguna, la tabla cumple estrictamente con 1FN, 2FN y 3FN."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Al existir una clave primaria compuesta (id_pedido, id_producto), fecha_pedido depende únicamente de id_pedido (dependencia parcial), lo cual viola la Segunda Forma Normal (2FN)."
+  },
+  {
+    "id": 5,
+    "section": 1,
+    "type": "tf",
+    "shuffleOptions": false,
+    "text": "Una tabla cumple con la Tercera Forma Normal (3FN) cuando está en 2FN y ningún atributo no primo (no clave) depende transitivamente de la clave primaria a través de otro atributo no clave.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Verdadero. Esa es la definición formal de la Tercera Forma Normal (3FN): estar en 2FN y eliminar toda dependencia transitiva entre columnas que no forman parte de la clave."
+  },
+  {
+    "id": 6,
+    "section": 1,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "En la tabla Empleados (id_empleado, nombre, id_departamento, nombre_departamento), donde id_empleado es la clave primaria, ¿qué problema de normalización se presenta?",
+    "options": [
+      "Violación de 1FN por duplicidad de identificadores.",
+      "Violación de 2FN por clave primaria compuesta incompleta.",
+      "Violación de 3FN, ya que nombre_departamento depende transitivamente de id_empleado a través de id_departamento.",
+      "No existe anomalía de actualización ni redundancia de datos."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "id_empleado determina a id_departamento, y este determina a nombre_departamento. Esa dependencia transitiva entre atributos no clave viola la 3FN y genera redundancia."
+  },
+  {
+    "id": 7,
+    "section": 1,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿Cuál de los siguientes elementos garantiza la unicidad de cada tupla dentro de una tabla relacional?",
+    "options": [
+      "Una restricción DEFAULT.",
+      "Una Clave Primaria (PRIMARY KEY).",
+      "Un índice no único en un campo de texto.",
+      "El orden físico en que fueron insertadas las filas."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "La Clave Primaria (PRIMARY KEY) identifica de manera única e irrepetible cada tupla (fila) y no admite valores duplicados ni NULL."
+  },
+  {
+    "id": 8,
+    "section": 1,
+    "type": "tf",
+    "shuffleOptions": false,
+    "text": "Si una tabla tiene una columna llamada telefonos que guarda cadenas como \"388-4112233, 388-4998877\" en una misma fila, dicha tabla incumple la Primera Forma Normal (1FN).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Verdadero. Guardar múltiples valores separados por coma dentro de una misma celda rompe el principio de atomicidad exigido por la 1FN."
+  },
+  {
+    "id": 9,
+    "section": 2,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿Qué tipo de dato en MySQL es el más recomendado para almacenar importes monetarios exactos evitando errores de redondeo binario?",
+    "options": [
+      "FLOAT",
+      "DECIMAL(10,2)",
+      "DOUBLE",
+      "VARCHAR(10)"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "DECIMAL(10,2) almacena valores numéricos exactos de punto fijo, ideal para dinero. FLOAT y DOUBLE usan punto flotante binario y pueden generar imprecisiones de redondeo."
+  },
+  {
+    "id": 10,
+    "section": 2,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿Cuál es la diferencia principal entre los tipos de datos CHAR(10) y VARCHAR(10) en MySQL?",
+    "options": [
+      "CHAR(10) almacena números enteros y VARCHAR(10) almacena fechas.",
+      "CHAR(10) reserva siempre longitud fija rellenando con espacios, mientras que VARCHAR(10) ocupa solo la longitud real de la cadena más un prefijo de longitud.",
+      "VARCHAR(10) no permite caracteres alfanuméricos.",
+      "No existe diferencia alguna en almacenamiento ni rendimiento."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CHAR(n) reserva siempre n caracteres de tamaño fijo, mientras que VARCHAR(n) ajusta el espacio al largo real del texto guardado más 1 o 2 bytes de prefijo."
+  },
+  {
+    "id": 11,
+    "section": 2,
+    "type": "multi",
+    "shuffleOptions": true,
+    "text": "¿Cuáles de las siguientes sentencias SQL pertenecen al Lenguaje de Definición de Datos (LDD / DDL)?",
+    "options": [
+      "CREATE TABLE",
+      "INSERT INTO",
+      "ALTER TABLE",
+      "DROP DATABASE",
+      "SELECT"
+    ],
+    "correct": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "El LDD (DDL) crea, modifica o elimina la estructura de los objetos de la base de datos: CREATE TABLE, ALTER TABLE y DROP DATABASE. INSERT y SELECT manipulan datos (LMD)."
+  },
+  {
+    "id": 12,
+    "section": 2,
+    "type": "multi",
+    "shuffleOptions": true,
+    "text": "¿Cuáles de las siguientes instrucciones forman parte del Lenguaje de Manipulación de Datos (LMD / DML)?",
+    "options": [
+      "SELECT",
+      "INSERT",
+      "DELETE",
+      "CREATE DATABASE",
+      "DROP TABLE"
+    ],
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "Las sentencias LMD (DML) trabajan sobre los registros dentro de las tablas: SELECT, INSERT, UPDATE y DELETE. CREATE DATABASE y DROP TABLE pertenecen al LDD."
+  },
+  {
+    "id": 13,
+    "section": 2,
+    "type": "tf",
+    "shuffleOptions": false,
+    "text": "La sentencia DROP TABLE clientes; elimina únicamente los registros de la tabla, conservando intacta su estructura de columnas y restricciones para futuras inserciones.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Falso. DROP TABLE elimina la tabla completa del diccionario de datos (estructura + registros). Para borrar solo las filas conservando la tabla se usa DELETE FROM clientes; o TRUNCATE TABLE."
+  },
+  {
+    "id": 14,
+    "section": 2,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿Cuál de las siguientes afirmaciones caracteriza correctamente a las Bases de Datos NoSQL?",
+    "options": [
+      "Obligan a definir esquemas rígidos mediante tablas normalizadas antes de insertar cualquier registro.",
+      "Están diseñadas para escalabilidad horizontal, esquemas flexibles y modelos como documentos (JSON/BSON), clave-valor, columnas anchas o grafos.",
+      "Utilizan exclusivamente SQL estándar y claves foráneas estrictas para todas sus operaciones.",
+      "No soportan volúmenes masivos de datos no estructurados o semiestructurados."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Las bases NoSQL priorizan flexibilidad de esquema, escalamiento horizontal y modelos no tabulares (documentos, clave-valor, columnas anchas o grafos)."
+  },
+  {
+    "id": 15,
+    "section": 2,
+    "type": "single",
+    "shuffleOptions": true,
+    "text": "¿En qué escenario resulta más conveniente optar por una base de datos NoSQL documental frente a una relacional tradicional?",
+    "options": [
+      "En un sistema contable bancario que exige transacciones ACID estrictas sobre asientos de doble partida.",
+      "En un catálogo de productos heterogéneos donde cada artículo posee atributos variables (ej. ropa con tallas y electrónica con voltaje) y alta velocidad de lectura.",
+      "En el registro civil de ciudadanos con estructura fija de documento, nombre y fecha de nacimiento.",
+      "Cuando se requiere realizar múltiples operaciones JOIN complejos entre diez entidades normalizadas."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cuando cada entidad tiene atributos distintos y cambiantes (como un catálogo heterogéneo de e-commerce), un modelo documental JSON/BSON evita cientos de columnas vacías o tablas extra."
+  },
+  {
+    "id": 16,
+    "section": 2,
+    "type": "tf",
+    "shuffleOptions": false,
+    "text": "En MySQL, el tipo de dato DATE almacena valores con el formato estándar 'AAAA-MM-DD' (por ejemplo, '2026-11-26').",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Verdadero. El formato ISO estándar para el tipo DATE en MySQL es 'YYYY-MM-DD' ('AAAA-MM-DD')."
+  },
+  {
+    "id": 17,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": false,
+    "text": "Analice la siguiente captura de sentencia MySQL para inicializar el entorno de trabajo. ¿Cuál es la función exacta de la segunda instrucción (USE tienda_tech;)?",
+    "codeTitle": "MySQL Workbench — Script 01",
+    "code": "CREATE DATABASE tienda_tech;\nUSE tienda_tech;",
+    "options": [
+      "Elimina cualquier tabla previa dentro de tienda_tech.",
+      "Selecciona tienda_tech como la base de datos activa por defecto para las siguientes consultas de la sesión.",
+      "Exporta una copia de seguridad de la base de datos al disco local.",
+      "Crea un usuario con permisos de administrador sobre la base de datos."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "USE nombre_bd establece esa base de datos como la activa por defecto en la sesión para no tener que prefijarla en cada sentencia."
+  },
+  {
+    "id": 18,
+    "section": 3,
+    "type": "multi",
+    "shuffleOptions": true,
+    "needsRefTable": false,
+    "text": "Observe la definición de tabla en la siguiente captura. Según el código mostrado, ¿cuáles afirmaciones son verdaderas?",
+    "codeTitle": "MySQL Workbench — Script 02",
+    "code": "CREATE TABLE clientes (\n    id_cliente INT PRIMARY KEY AUTO_INCREMENT,\n    nombre VARCHAR(80) NOT NULL,\n    email VARCHAR(120) UNIQUE,\n    saldo DECIMAL(10,2) DEFAULT 0.00\n);",
+    "options": [
+      "El campo id_cliente genera valores numéricos consecutivos automáticamente si no se especifica uno.",
+      "Es válido insertar un cliente dejando el campo nombre como NULL.",
+      "No se pueden registrar dos clientes con exactamente el mismo correo en email.",
+      "Si se omite el campo saldo al insertar, MySQL asignará 0.00."
+    ],
+    "correct": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "AUTO_INCREMENT autogenera el ID, UNIQUE impide correos repetidos y DEFAULT 0.00 asigna 0.00 al omitir saldo. Dejar nombre en NULL falla por la restricción NOT NULL."
+  },
+  {
+    "id": 19,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": false,
+    "needsRefTable": true,
+    "text": "Se necesita agregar una columna marca VARCHAR(50) a la tabla existente productos. ¿Cuál de las siguientes sentencias en MySQL es sintácticamente correcta?",
+    "codeTitle": "MySQL Workbench — Opciones LDD",
+    "code": "-- Opción A: UPDATE TABLE productos ADD marca VARCHAR(50);\n-- Opción B: ALTER TABLE productos ADD COLUMN marca VARCHAR(50);\n-- Opción C: INSERT COLUMN marca VARCHAR(50) INTO productos;\n-- Opción D: MODIFY TABLE productos CREATE marca VARCHAR(50);",
+    "options": [
+      "Opción A",
+      "Opción B",
+      "Opción C",
+      "Opción D"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "La sintaxis válida en MySQL para agregar una columna a una tabla existente es ALTER TABLE productos ADD COLUMN marca VARCHAR(50); (Opción B)."
+  },
+  {
+    "id": 20,
+    "section": 3,
+    "type": "tf",
+    "shuffleOptions": false,
+    "needsRefTable": true,
+    "text": "La sentencia ALTER TABLE productos DROP COLUMN stock; permite eliminar definitivamente la columna stock y todos sus valores almacenados en la tabla productos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Verdadero. ALTER TABLE ... DROP COLUMN borra permanentemente esa columna junto con todos los datos almacenados en ella."
+  },
+  {
+    "id": 21,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Observe la siguiente consulta de inserción. ¿Qué ocurre si ejecutamos esta sentencia dos veces consecutivas sobre la misma tabla donde id_prod es PRIMARY KEY?",
+    "codeTitle": "MySQL Workbench — Script 03",
+    "code": "INSERT INTO productos (id_prod, nombre, categoria, precio, stock)\nVALUES (6, 'Webcam HD', 'Perifericos', 55.00, 15);",
+    "options": [
+      "Se insertan dos filas idénticas con id_prod = 6.",
+      "La primera ejecución inserta la tupla y la segunda arroja un error de clave primaria duplicada (Duplicate entry '6' for key 'PRIMARY').",
+      "La segunda ejecución sobrescribe silenciosamente el registro anterior.",
+      "MySQL incrementa automáticamente el id_prod a 7 aunque no tenga AUTO_INCREMENT."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Como id_prod es PRIMARY KEY, la primera ejecución inserta el registro 6 correctamente y la segunda falla por violación de clave primaria duplicada."
+  },
+  {
+    "id": 22,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Basándose en la tabla productos inicial (5 filas), ¿qué resultado devuelve la siguiente consulta?",
+    "codeTitle": "MySQL Workbench — Consulta 01",
+    "code": "SELECT nombre, precio\nFROM productos\nWHERE precio > 70.00 AND stock >= 10;",
+    "options": [
+      "Monitor LED 24 (180.00), Teclado Mecanico (75.00) y Disco SSD 1TB (110.00).",
+      "Únicamente Monitor LED 24 (180.00) y Teclado Mecanico (75.00).",
+      "Únicamente Disco SSD 1TB (110.00) y Memoria RAM 16GB (65.00).",
+      "Ninguna fila, porque ningún producto cumple ambas condiciones."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Con AND deben cumplirse ambas condiciones: Monitor LED 24 (180 > 70 y stock 12 >= 10) y Teclado Mecanico (75 > 70 y stock 30 >= 10). Disco SSD 1TB queda fuera porque su stock es 8."
+  },
+  {
+    "id": 23,
+    "section": 3,
+    "type": "multi",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Dada la siguiente consulta con el operador lógico OR sobre la tabla productos (5 filas), ¿cuáles productos aparecerán en el resultado de la consulta?",
+    "codeTitle": "MySQL Workbench — Consulta 02",
+    "code": "SELECT id_prod, nombre, categoria, stock\nFROM productos\nWHERE categoria = 'Almacenamiento' OR stock < 15;",
+    "options": [
+      "Monitor LED 24 (id_prod = 1)",
+      "Teclado Mecanico (id_prod = 2)",
+      "Disco SSD 1TB (id_prod = 3)",
+      "Memoria RAM 16GB (id_prod = 4)",
+      "Mouse Inalambrico (id_prod = 5)"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Con OR basta cumplir al menos una condición: Monitor LED 24 cumple stock < 15 (tiene 12) y Disco SSD 1TB cumple ambas (es Almacenamiento y tiene stock 8). Los demás tienen stock 30, 25 y 40."
+  },
+  {
+    "id": 24,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Observe la siguiente consulta con cláusula de ordenamiento. ¿En qué orden exacto se mostrarán los nombres de los productos?",
+    "codeTitle": "MySQL Workbench — Consulta 03",
+    "code": "SELECT nombre, precio\nFROM productos\nWHERE categoria = 'Perifericos'\nORDER BY precio DESC;",
+    "options": [
+      "Mouse Inalambrico, Teclado Mecanico, Monitor LED 24.",
+      "Monitor LED 24, Teclado Mecanico, Mouse Inalambrico.",
+      "Monitor LED 24, Mouse Inalambrico, Teclado Mecanico.",
+      "Teclado Mecanico, Monitor LED 24, Mouse Inalambrico."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Filtra solo Perifericos (IDs 1, 2 y 5) y ORDER BY precio DESC ordena de mayor a menor: Monitor LED 24 (180.00) → Teclado Mecanico (75.00) → Mouse Inalambrico (35.00)."
+  },
+  {
+    "id": 25,
+    "section": 3,
+    "type": "tf",
+    "shuffleOptions": false,
+    "needsRefTable": false,
+    "text": "En MySQL, cuando se utiliza la cláusula ORDER BY columna sin especificar ASC ni DESC, el motor ordena los resultados de forma descendente (de mayor a menor) por defecto.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Falso. Si no se aclara ASC ni DESC, MySQL ordena siempre de forma ASCENDENTE (ASC) por defecto (menor a mayor en números, A a Z en texto)."
+  },
+  {
+    "id": 26,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Analice el uso de alias (AS) y expresiones aritméticas en la siguiente consulta. ¿Qué encabezados de columna y valores devolverá esta consulta?",
+    "codeTitle": "MySQL Workbench — Consulta 04",
+    "code": "SELECT nombre AS Producto,\n       (precio * stock) AS Valor_Inventario\nFROM productos\nWHERE id_prod = 3;",
+    "options": [
+      "Columnas nombre y precio con valores Disco SSD 1TB y 110.00.",
+      "Columnas Producto y Valor_Inventario con valores Disco SSD 1TB y 880.00.",
+      "Columnas Producto y Valor_Inventario con valores Teclado Mecanico y 2250.00.",
+      "Error de sintaxis porque AS no admite operaciones matemáticas entre paréntesis."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "El registro con id_prod = 3 es Disco SSD 1TB (precio 110.00 × stock 8 = 880.00) y los alias renombran las columnas a Producto y Valor_Inventario."
+  },
+  {
+    "id": 27,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Observe la siguiente consulta con la función CONCAT. ¿Cuál es la cadena exacta que se mostrará bajo la columna Etiqueta?",
+    "codeTitle": "MySQL Workbench — Consulta 05",
+    "code": "SELECT CONCAT(nombre, ' [', categoria, ']') AS Etiqueta\nFROM productos\nWHERE id_prod = 4;",
+    "options": [
+      "Memoria RAM 16GB Componentes",
+      "Memoria RAM 16GB [Componentes]",
+      "Componentes [Memoria RAM 16GB]",
+      "Memoria RAM 16GB - [Componentes]"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Para id_prod = 4, nombre es 'Memoria RAM 16GB' y categoria es 'Componentes'. CONCAT une nombre + ' [' + categoria + ']' sin ningún guion: 'Memoria RAM 16GB [Componentes]'."
+  },
+  {
+    "id": 28,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "¿Qué valor numérico devuelve la siguiente función de agregación SUM sobre la tabla productos inicial?",
+    "codeTitle": "MySQL Workbench — Consulta 06",
+    "code": "SELECT SUM(stock) AS Total_Unidades\nFROM productos\nWHERE categoria = 'Perifericos';",
+    "options": [
+      "115",
+      "82",
+      "42",
+      "3"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Los productos de Perifericos tienen stock 12 (Monitor), 30 (Teclado) y 40 (Mouse). La suma total es 12 + 30 + 40 = 82."
+  },
+  {
+    "id": 29,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Calcule el resultado que arroja la función AVG en la siguiente consulta:",
+    "codeTitle": "MySQL Workbench — Consulta 07",
+    "code": "SELECT AVG(precio) AS Precio_Promedio\nFROM productos\nWHERE precio < 100.00;",
+    "options": [
+      "58.3333 (promedio de 75.00, 65.00 y 35.00)",
+      "93.0000 (promedio de los 5 productos de la tabla)",
+      "70.0000 (promedio de 75.00 y 65.00)",
+      "175.0000 (suma de los precios menores a 100)"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Los tres productos con precio menor a 100.00 cuestan 75.00, 65.00 y 35.00. Su promedio es (75 + 65 + 35) / 3 = 175 / 3 = 58.3333."
+  },
+  {
+    "id": 30,
+    "section": 3,
+    "type": "tf",
+    "shuffleOptions": false,
+    "needsRefTable": false,
+    "text": "La función de agregación AVG(columna) en MySQL incluye las celdas con valor NULL tratándolas como si valieran cero (0) dentro del cálculo del promedio.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Falso. En SQL/MySQL, AVG() ignora por completo los valores NULL: ni los suma al numerador ni los cuenta en el denominador."
+  },
+  {
+    "id": 31,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Observe con atención la siguiente sentencia DELETE. ¿Qué efecto produce esta sentencia al ejecutarse sin cláusula WHERE?",
+    "codeTitle": "MySQL Workbench — Consulta 08 (Precaución)",
+    "code": "DELETE FROM productos;",
+    "options": [
+      "Genera un error de sintaxis obligatorio porque DELETE nunca puede ejecutarse sin WHERE.",
+      "Elimina todas las filas (tuplas) de la tabla productos, dejando la estructura de la tabla vacía.",
+      "Elimina únicamente la última fila insertada en la tabla.",
+      "Borra la tabla completa y su definición del diccionario de datos (igual que DROP TABLE)."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Ejecutar DELETE FROM tabla sin WHERE borra absolutamente todas las filas, pero mantiene intacta la estructura de la tabla vacía."
+  },
+  {
+    "id": 32,
+    "section": 3,
+    "type": "multi",
+    "shuffleOptions": false,
+    "needsRefTable": true,
+    "text": "Se desea eliminar de la tabla productos aquellos artículos cuyo precio sea menor a 50.00 o cuyo stock sea igual a 8. ¿Cuáles de las siguientes consultas cumplen correctamente ese objetivo en el estado actual de la tabla?",
+    "codeTitle": "MySQL Workbench — Opciones DELETE",
+    "code": "-- Opción 1: DELETE FROM productos WHERE precio < 50.00 OR stock = 8;\n-- Opción 2: DELETE FROM productos WHERE precio < 50.00 AND stock = 8;\n-- Opción 3: DELETE * FROM productos WHERE precio < 50.00 OR stock = 8;\n-- Opción 4: DELETE FROM productos WHERE id_prod = 3 OR id_prod = 5;",
+    "options": [
+      "Opción 1",
+      "Opción 2",
+      "Opción 3",
+      "Opción 4"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "La Opción 1 expresa exactamente la condición pedida (borra ID 3 por stock=8 e ID 5 por precio=35) y la Opción 4 borra exactamente esos mismos 2 registros en la tabla actual. La Opción 2 usa AND (borra 0 filas) y la Opción 3 tiene sintaxis inválida (DELETE * FROM no existe en MySQL)."
+  },
+  {
+    "id": 33,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": false,
+    "needsRefTable": true,
+    "text": "¿Cuál de las siguientes consultas muestra los productos ordenados alfabéticamente por categoría de la A a la Z, y dentro de cada categoría por precio de menor a mayor?",
+    "codeTitle": "MySQL Workbench — Opciones ORDER BY",
+    "code": "-- A: SELECT * FROM productos ORDER BY categoria ASC, precio ASC;\n-- B: SELECT * FROM productos ORDER BY categoria DESC, precio ASC;\n-- C: SELECT * FROM productos SORT BY categoria ASC, precio DESC;\n-- D: SELECT * FROM productos ORDER BY precio DESC, categoria ASC;",
+    "options": [
+      "Consulta A",
+      "Consulta B",
+      "Consulta C",
+      "Consulta D"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "De la A a la Z en texto es orden ascendente (categoria ASC), y de menor a mayor precio también es ascendente (precio ASC). DESC en texto ordena de la Z a la A, y SORT BY no es válido en MySQL."
+  },
+  {
+    "id": 34,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Observe la siguiente sentencia de inserción múltiple en MySQL. ¿Es válida esta sintaxis en MySQL para insertar múltiples tuplas en una sola instrucción?",
+    "codeTitle": "MySQL Workbench — Script 04",
+    "code": "INSERT INTO productos (id_prod, nombre, categoria, precio, stock)\nVALUES\n    (7, 'Parlantes USB', 'Perifericos', 25.00, 20),\n    (8, 'Disco NVMe 500GB', 'Almacenamiento', 60.00, 14);",
+    "options": [
+      "Sí, es completamente válida y más eficiente que ejecutar dos sentencias INSERT separadas.",
+      "No, MySQL requiere escribir la palabra reservada VALUES antes de cada paréntesis.",
+      "No, solo se puede insertar una fila por instrucción en el estándar SQL de MySQL.",
+      "Sí, pero únicamente si no se especifican los nombres de las columnas después del nombre de la tabla."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "MySQL permite insertar múltiples filas en un solo INSERT separando cada tupla entre paréntesis con comas después de un único VALUES, lo cual mejora el rendimiento."
+  },
+  {
+    "id": 35,
+    "section": 3,
+    "type": "tf",
+    "shuffleOptions": false,
+    "needsRefTable": false,
+    "text": "En MySQL, la instrucción DROP DATABASE IF EXISTS pruebas_db; elimina la base de datos pruebas_db junto con todas sus tablas y evita que el servidor emita un error en caso de que dicha base de datos no exista.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Verdadero. La cláusula IF EXISTS hace que el borrado sea seguro: si la base no existe, MySQL emite solo un aviso y no detiene el script con error."
+  },
+  {
+    "id": 36,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Analice la precedencia de operadores lógicos (AND frente a OR) en la siguiente consulta. Dado que AND tiene mayor precedencia que OR en MySQL, ¿qué filas devuelve esta consulta sobre la tabla inicial?",
+    "codeTitle": "MySQL Workbench — Consulta 09",
+    "code": "SELECT nombre, categoria, precio, stock\nFROM productos\nWHERE categoria = 'Componentes' OR categoria = 'Perifericos' AND precio > 100.00;",
+    "options": [
+      "Solo Monitor LED 24 (180.00).",
+      "Memoria RAM 16GB (Componentes) y Monitor LED 24 (Perifericos con precio > 100).",
+      "Todos los productos de Componentes y todos los productos de Perifericos sin importar el precio.",
+      "Ningún producto, porque un artículo no puede pertenecer a dos categorías a la vez."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Por precedencia, MySQL evalúa: categoria = 'Componentes' OR (categoria = 'Perifericos' AND precio > 100.00). Por eso trae Memoria RAM 16GB (Componentes) y Monitor LED 24 (Perifericos de 180.00)."
+  },
+  {
+    "id": 37,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "¿Qué cláusula SQL permite cambiar el tipo de dato de una columna existente en MySQL (por ejemplo, ampliar nombre de VARCHAR(50) a VARCHAR(150))?",
+    "codeTitle": "MySQL Workbench — Script 05",
+    "code": "ALTER TABLE productos\nMODIFY COLUMN nombre VARCHAR(150) NOT NULL;",
+    "options": [
+      "La sentencia mostrada es correcta y pertenece al sublenguaje LDD.",
+      "La sentencia es incorrecta; debe usarse UPDATE COLUMN.",
+      "La sentencia pertenece al sublenguaje LMD porque modifica datos internos.",
+      "No es posible cambiar el tamaño de un VARCHAR una vez creada la tabla."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ALTER TABLE ... MODIFY COLUMN es la sintaxis estándar de MySQL para cambiar el tipo, tamaño o restricciones de una columna, y forma parte del LDD (DDL)."
+  },
+  {
+    "id": 38,
+    "section": 3,
+    "type": "multi",
+    "shuffleOptions": true,
+    "needsRefTable": true,
+    "text": "Observe la siguiente consulta combinada con funciones y filtros. Respecto al resultado de esta consulta sobre la tabla inicial de 5 productos, marque las afirmaciones correctas:",
+    "codeTitle": "MySQL Workbench — Consulta 10",
+    "code": "SELECT CONCAT('ID-', id_prod) AS Codigo,\n       nombre AS Articulo,\n       precio\nFROM productos\nWHERE stock > 10 AND precio < 100.00\nORDER BY precio ASC;",
+    "options": [
+      "El primer registro devuelto tiene Codigo = 'ID-5' y Articulo = 'Mouse Inalambrico'.",
+      "El producto Monitor LED 24 queda excluido porque su precio no es menor a 100.00.",
+      "Se devuelven exactamente 3 filas ordenadas de menor a mayor precio (35.00, 65.00, 75.00).",
+      "El producto Disco SSD 1TB aparece en el último lugar del listado."
+    ],
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "Cumplen stock > 10 AND precio < 100: ID-5 Mouse (35.00), ID-4 RAM (65.00) e ID-2 Teclado (75.00). Monitor LED 24 cuesta 180.00 y Disco SSD 1TB tiene stock 8 y precio 110.00 (ambos excluidos)."
+  },
+  {
+    "id": 39,
+    "section": 3,
+    "type": "tf",
+    "shuffleOptions": false,
+    "needsRefTable": false,
+    "text": "En MySQL, la palabra clave AS es obligatoria para asignar un alias a una columna en una consulta SELECT; si se omite y solo se deja un espacio entre el nombre de la columna y el alias, se produce un error de sintaxis.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Falso. La palabra reservada AS es opcional en MySQL; escribir SELECT nombre Producto FROM productos; funciona perfectamente."
+  },
+  {
+    "id": 40,
+    "section": 3,
+    "type": "single",
+    "shuffleOptions": true,
+    "needsRefTable": false,
+    "text": "Considere el siguiente bloque completo de comandos SQL ejecutado secuencialmente. ¿Qué valores exactos mostrará la última sentencia SELECT?",
+    "codeTitle": "MySQL Workbench — Script Final",
+    "code": "CREATE DATABASE academia;\nUSE academia;\nCREATE TABLE cursos (id INT PRIMARY KEY, titulo VARCHAR(60), horas INT);\nINSERT INTO cursos VALUES (1, 'SQL Basico', 20), (2, 'NoSQL', 15);\nSELECT SUM(horas) AS Total_Horas, AVG(horas) AS Promedio FROM cursos;",
+    "options": [
+      "Total_Horas = 35 y Promedio = 17.5000",
+      "Total_Horas = 20 y Promedio = 15.0000",
+      "Total_Horas = 2 y Promedio = 35.0000",
+      "Error porque no se especificaron las columnas en la sentencia INSERT INTO."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Se insertan 2 cursos de 20 y 15 horas (omitir nombres de columnas en INSERT es válido cuando se envían todas en orden). SUM(horas) = 35 y AVG(horas) = 17.5000."
+  }
+];
+
+    const SECTION_META = {
+      1: { short: 'Sección I', title: 'Sección I: Fundamentos y Normalización', desc: 'Tablas, tuplas, claves y formas normales (1FN, 2FN, 3FN)' },
+      2: { short: 'Sección II', title: 'Sección II: Tipos, LDD/LMD y NoSQL', desc: 'Tipos de datos MySQL, sublenguajes SQL y bases NoSQL' },
+      3: { short: 'Sección III', title: 'Sección III: Práctica en MySQL', desc: 'Sentencias DDL/DML y consultas sobre la tabla productos' },
+    };
+
+    const TYPE_LABELS = {
+      single: { text: 'Opción Única', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300' },
+      multi:  { text: 'Selección Múltiple • Varias correctas', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' },
+      tf:     { text: 'Verdadero / Falso', cls: 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300' },
+    };
+
+    // =========================================================================
+    // 2. WEB AUDIO API + ANDROID HAPTICS ENGINE
+    // =========================================================================
+    const FeedbackFX = (() => {
+      let ctx = null;
+      let soundOn = localStorage.getItem('sqlquiz_sound') !== 'false';
+      let vibOn = localStorage.getItem('sqlquiz_vib') !== 'false';
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.06, type = 'sine', vol = 0.055, delay = 0) {
+        if (!soundOn) return;
+        const c = getCtx();
+        if (!c) return;
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function buzz(pattern) {
+        if (vibOn && typeof navigator !== 'undefined' && navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch {}
+        }
+      }
+
+      return {
+        isSoundOn: () => soundOn,
+        isVibOn: () => vibOn,
+        toggleSound() {
+          soundOn = !soundOn;
+          localStorage.setItem('sqlquiz_sound', String(soundOn));
+          if (soundOn) this.tap();
+          return soundOn;
+        },
+        toggleVib() {
+          vibOn = !vibOn;
+          localStorage.setItem('sqlquiz_vib', String(vibOn));
+          if (vibOn) buzz(20);
+          return vibOn;
+        },
+        tap() { tone(520, 0.04, 'sine', 0.04); buzz(12); },
+        check() { tone(620, 0.045, 'triangle', 0.038); buzz(15); },
+        correct() {
+          tone(523.25, 0.08, 'sine', 0.055, 0);
+          tone(659.25, 0.09, 'sine', 0.055, 0.07);
+          tone(783.99, 0.14, 'sine', 0.055, 0.14);
+          buzz([18, 35, 25]);
+        },
+        wrong() {
+          tone(250, 0.12, 'sawtooth', 0.038, 0);
+          tone(195, 0.17, 'sawtooth', 0.038, 0.10);
+          buzz([45, 30, 45]);
+        },
+        fanfare() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.15, 'triangle', 0.055, i * 0.09));
+          buzz([20, 40, 20, 40, 50]);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 3. SQL SYNTAX HIGHLIGHTER (MYSQL WORKBENCH LOOK)
+    // =========================================================================
+    const SQL_KWS = new Set([
+      'SELECT','FROM','WHERE','AND','OR','NOT','ORDER','BY','ASC','DESC','SORT',
+      'CREATE','DATABASE','USE','TABLE','INT','PRIMARY','KEY','AUTO_INCREMENT',
+      'VARCHAR','NULL','UNIQUE','DECIMAL','DEFAULT','ALTER','ADD','COLUMN',
+      'DROP','INSERT','INTO','VALUES','DELETE','UPDATE','MODIFY','IF','EXISTS','AS'
+    ]);
+    const SQL_FNS = new Set(['CONCAT','SUM','AVG','COUNT','MIN','MAX']);
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightSql(raw) {
+      const lines = raw.split('\n');
+      return lines.map(line => {
+        const re = /(--[^\n]*|'[^']*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+        let out = '', last = 0, m;
+        while ((m = re.exec(line)) !== null) {
+          out += escapeHtml(line.slice(last, m.index));
+          const tok = m[0];
+          const upper = tok.toUpperCase();
+          if (tok.startsWith('--')) {
+            out += `<span class="text-sql-cmt italic">${escapeHtml(tok)}</span>`;
+          } else if (tok.startsWith("'")) {
+            out += `<span class="text-sql-str">${escapeHtml(tok)}</span>`;
+          } else if (/^\d/.test(tok)) {
+            out += `<span class="text-sql-num font-semibold">${escapeHtml(tok)}</span>`;
+          } else if (SQL_FNS.has(upper)) {
+            out += `<span class="text-sql-fn font-bold">${escapeHtml(tok)}</span>`;
+          } else if (SQL_KWS.has(upper)) {
+            out += `<span class="text-sql-kw font-bold">${escapeHtml(tok)}</span>`;
+          } else {
+            out += escapeHtml(tok);
+          }
+          last = re.lastIndex;
+        }
+        out += escapeHtml(line.slice(last));
+        return out;
+      }).join('\n');
+    }
+
+    // =========================================================================
+    // 4. SHUFFLE UTILITIES (GUARANTEED NON-SEQUENTIAL ORDER)
+    // =========================================================================
+    function fisherYates(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function shuffleGuaranteedDiff(arr) {
+      if (arr.length <= 1) return [...arr];
+      let res = fisherYates(arr);
+      // Ensure it never starts in exact ascending original order
+      let tries = 0;
+      while (tries < 8 && res.every((x, i) => x.id === arr[i].id)) {
+        res = fisherYates(arr);
+        tries++;
+      }
+      if (res[0].id === arr[0].id && res.length > 1) {
+        [res[0], res[res.length - 1]] = [res[res.length - 1], res[0]];
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // 5. GAME STATE
+    // =========================================================================
+    const game = {
+      mode: 'full',
+      deck: [],
+      index: 0,
+      hits: 0,
+      misses: 0,
+      streak: 0,
+      bestStreak: 0,
+      answered: false,
+      selectedIndices: new Set(),
+      results: [], // { q, userSelectedOrigIdx[], isCorrect }
+      startTime: 0,
+      elapsedSec: 0,
+      timerHandle: null,
+      refTableOpen: true,
+      currentOptionOrder: [], // maps displayed index -> original index
+      lastSectionShown: null,
+    };
+
+    // =========================================================================
+    // 6. PERSISTENCE (LOCAL STORAGE STATS)
+    // =========================================================================
+    function loadStats() {
+      try {
+        return JSON.parse(localStorage.getItem('sqlquiz_stats') || '{"bestPct":null,"lastPct":null,"attempts":0}');
+      } catch {
+        return { bestPct: null, lastPct: null, attempts: 0 };
+      }
+    }
+
+    function saveStats(pct) {
+      const st = loadStats();
+      st.attempts += 1;
+      st.lastPct = pct;
+      st.bestPct = st.bestPct === null ? pct : Math.max(st.bestPct, pct);
+      localStorage.setItem('sqlquiz_stats', JSON.stringify(st));
+      renderHomeStats();
+    }
+
+    function renderHomeStats() {
+      const st = loadStats();
+      document.getElementById('statBestScore').textContent = st.bestPct !== null ? `${st.bestPct.toFixed(0)}%` : '—';
+      document.getElementById('statLastScore').textContent = st.lastPct !== null ? `${st.lastPct.toFixed(0)}%` : '—';
+      document.getElementById('statAttempts').textContent = st.attempts;
+    }
+
+    // =========================================================================
+    // 7. QUIZ FLOW CONTROL
+    // =========================================================================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (game.timerHandle) { clearInterval(game.timerHandle); game.timerHandle = null; }
+    }
+
+    function showScreen(name) {
+      document.getElementById('screenHome').classList.toggle('hidden', name !== 'home');
+      document.getElementById('screenQuiz').classList.toggle('hidden', name !== 'quiz');
+      document.getElementById('screenResults').classList.toggle('hidden', name !== 'results');
+      document.getElementById('quizHud').classList.toggle('hidden', name !== 'quiz');
+      document.getElementById('bottomDock').classList.toggle('hidden', name !== 'quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildDeck(mode, customSubset = null) {
+      if (customSubset) {
+        return shuffleGuaranteedDiff(customSubset);
+      }
+      if (mode === 'sec1') return shuffleGuaranteedDiff(QUESTION_BANK.filter(q => q.section === 1));
+      if (mode === 'sec2') return shuffleGuaranteedDiff(QUESTION_BANK.filter(q => q.section === 2));
+      if (mode === 'sec3') return shuffleGuaranteedDiff(QUESTION_BANK.filter(q => q.section === 3));
+      if (mode === 'mix')  return shuffleGuaranteedDiff(QUESTION_BANK);
+
+      // Default 'full': Sección I (desordenada) -> Sección II (desordenada) -> Sección III (desordenada)
+      return [
+        ...shuffleGuaranteedDiff(QUESTION_BANK.filter(q => q.section === 1)),
+        ...shuffleGuaranteedDiff(QUESTION_BANK.filter(q => q.section === 2)),
+        ...shuffleGuaranteedDiff(QUESTION_BANK.filter(q => q.section === 3)),
+      ];
+    }
+
+    function startQuiz(mode, customSubset = null) {
+      FeedbackFX.tap();
+      stopTimer();
+      game.mode = mode;
+      game.deck = buildDeck(mode, customSubset);
+      game.index = 0;
+      game.hits = 0;
+      game.misses = 0;
+      game.streak = 0;
+      game.bestStreak = 0;
+      game.results = [];
+      game.lastSectionShown = null;
+      game.startTime = Date.now();
+      game.elapsedSec = 0;
+
+      document.getElementById('hudTimer').textContent = '00:00';
+      game.timerHandle = setInterval(() => {
+        game.elapsedSec = Math.floor((Date.now() - game.startTime) / 1000);
+        document.getElementById('hudTimer').textContent = formatTime(game.elapsedSec);
+      }, 1000);
+
+      showScreen('quiz');
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const q = game.deck[game.index];
+      const total = game.deck.length;
+      game.answered = false;
+      game.selectedIndices = new Set();
+
+      // Re-trigger subtle entrance animation
+      const card = document.getElementById('questionCard');
+      card.classList.remove('anim-card', 'anim-shake', 'anim-pop');
+      void card.offsetWidth;
+      card.classList.add('anim-card');
+
+      // Update HUD
+      const secMeta = SECTION_META[q.section];
+      document.getElementById('hudSectionPill').textContent = secMeta.short;
+      document.getElementById('hudProgressText').textContent = `${game.index + 1} / ${total}`;
+      document.getElementById('hudHits').textContent = game.hits;
+      document.getElementById('hudMisses').textContent = game.misses;
+      document.getElementById('hudStreak').textContent = game.streak;
+      document.getElementById('hudProgressBar').style.width = `${(game.index / total) * 100}%`;
+
+      // Section Banner (shown cleanly whenever section changes or in Section I/II/III)
+      const secBanner = document.getElementById('sectionBanner');
+      const secCount = game.deck.filter(x => x.section === q.section).length;
+      document.getElementById('sectionBannerLabel').textContent = secMeta.title;
+      document.getElementById('sectionBannerDesc').textContent = secMeta.desc;
+      document.getElementById('sectionBannerCount').textContent = `${secCount} preg.`;
+      secBanner.classList.remove('hidden');
+
+      // Question Type Badge & Original Ref
+      const tMeta = TYPE_LABELS[q.type];
+      const badge = document.getElementById('qTypeBadge');
+      badge.textContent = tMeta.text;
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${tMeta.cls}`;
+      document.getElementById('qOrigNumber').textContent = `Ref. Banco #${q.id}`;
+
+      // Prompt Text
+      document.getElementById('qText').textContent = q.text;
+
+      // Reference Table `productos` (ALWAYS shown automatically when needed!)
+      const refWrap = document.getElementById('refTableWrap');
+      if (q.needsRefTable) {
+        refWrap.classList.remove('hidden');
+        game.refTableOpen = true;
+        document.getElementById('refTableBody').classList.remove('hidden');
+        document.getElementById('refTableToggleLbl').textContent = 'Ocultar ▲';
+      } else {
+        refWrap.classList.add('hidden');
+      }
+
+      // Custom Inline Table (Q4 Pedidos_Detalle)
+      const inWrap = document.getElementById('inlineTableWrap');
+      if (q.inlineTable) {
+        const it = q.inlineTable;
+        inWrap.innerHTML = `
+          <div class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">${escapeHtml(it.title)}</div>
+          <div class="overflow-x-auto slim-scroll">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-xs font-mono">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                  ${it.headers.map(h => `<th class="py-1.5 px-2.5 font-bold whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${it.rows.map(row => `<tr class="bg-white dark:bg-slate-900">${row.map(c => `<td class="py-1.5 px-2.5 whitespace-nowrap">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        inWrap.classList.remove('hidden');
+      } else {
+        inWrap.classList.add('hidden');
+        inWrap.innerHTML = '';
+      }
+
+      // SQL Code Panel
+      const codeWrap = document.getElementById('codeWrap');
+      if (q.code) {
+        document.getElementById('codeTitle').textContent = q.codeTitle || 'MySQL Workbench';
+        document.getElementById('codeBody').innerHTML = highlightSql(q.code);
+        codeWrap.classList.remove('hidden');
+      } else {
+        codeWrap.classList.add('hidden');
+      }
+
+      // Multi-select hint
+      document.getElementById('multiHint').classList.toggle('hidden', q.type !== 'multi');
+
+      // Hide feedback box
+      document.getElementById('feedbackBox').classList.add('hidden');
+
+      // Build option display order
+      const allowOptShuffle = document.getElementById('chkShuffleOpts').checked && q.shuffleOptions;
+      const indices = q.options.map((_, i) => i);
+      game.currentOptionOrder = allowOptShuffle ? fisherYates(indices) : indices;
+
+      // Render Options
+      const cont = document.getElementById('optionsContainer');
+      if (q.type === 'tf') {
+        cont.className = 'grid grid-cols-2 gap-3 pt-1';
+        cont.innerHTML = game.currentOptionOrder.map((origIdx, dispIdx) => {
+          const txt = q.options[origIdx];
+          const icon = origIdx === 0 ? '✓' : '✕';
+          return `
+            <button
+              type="button"
+              data-orig="${origIdx}"
+              class="opt-btn min-h-[64px] rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-sky-400 dark:hover:border-cyan-400 p-4 flex flex-col items-center justify-center gap-1 text-center font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100"
+            >
+              <span class="opt-marker w-7 h-7 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold">${icon}</span>
+              <span>${escapeHtml(txt)}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        cont.className = 'space-y-2.5';
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        cont.innerHTML = game.currentOptionOrder.map((origIdx, dispIdx) => {
+          const txt = q.options[origIdx];
+          const isMulti = q.type === 'multi';
+          const markerShape = isMulti ? 'rounded-lg' : 'rounded-full';
+          const markerLabel = isMulti ? '' : letters[dispIdx];
+          return `
+            <button
+              type="button"
+              data-orig="${origIdx}"
+              class="opt-btn w-full min-h-[54px] rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-sky-400 dark:hover:border-cyan-400 px-3.5 py-3 flex items-start gap-3 text-left text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug"
+            >
+              <span class="opt-marker mt-0.5 w-6 h-6 ${markerShape} border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 flex items-center justify-center text-[11px] font-extrabold shrink-0 transition">
+                ${markerLabel}
+              </span>
+              <span class="flex-1 pt-0.5">${escapeHtml(txt)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Bind Option Clicks
+      cont.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (game.answered) return;
+          const origIdx = Number(btn.getAttribute('data-orig'));
+          if (q.type === 'multi') {
+            toggleMultiOption(btn, origIdx);
+          } else {
+            game.selectedIndices = new Set([origIdx]);
+            evaluateAnswer();
+          }
+        });
+      });
+
+      // Bottom Dock Button State
+      const btnConf = document.getElementById('btnConfirmMulti');
+      const btnNext = document.getElementById('btnNextQuestion');
+      if (q.type === 'multi') {
+        btnConf.classList.remove('hidden');
+        btnConf.disabled = true;
+        btnConf.textContent = 'Confirmar selección (0)';
+        btnNext.classList.add('hidden');
+      } else {
+        btnConf.classList.add('hidden');
+        btnNext.classList.remove('hidden');
+        btnNext.disabled = true;
+        document.getElementById('btnNextLabel').textContent = 'Tocá una opción para responder';
+        document.getElementById('btnNextArrow').classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMultiOption(btn, origIdx) {
+      FeedbackFX.check();
+      const marker = btn.querySelector('.opt-marker');
+      if (game.selectedIndices.has(origIdx)) {
+        game.selectedIndices.delete(origIdx);
+        btn.classList.remove('border-sky-500', 'dark:border-cyan-400', 'bg-sky-50', 'dark:bg-cyan-950/40');
+        btn.classList.add('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/60');
+        marker.classList.remove('bg-sky-600', 'border-sky-600', 'text-white');
+        marker.classList.add('bg-white', 'dark:bg-slate-900', 'border-slate-300', 'dark:border-slate-600');
+        marker.textContent = '';
+      } else {
+        game.selectedIndices.add(origIdx);
+        btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/60');
+        btn.classList.add('border-sky-500', 'dark:border-cyan-400', 'bg-sky-50', 'dark:bg-cyan-950/40');
+        marker.classList.remove('bg-white', 'dark:bg-slate-900', 'border-slate-300', 'dark:border-slate-600');
+        marker.classList.add('bg-sky-600', 'border-sky-600', 'text-white');
+        marker.textContent = '✓';
+      }
+
+      const cnt = game.selectedIndices.size;
+      const btnConf = document.getElementById('btnConfirmMulti');
+      btnConf.disabled = cnt === 0;
+      btnConf.textContent = cnt > 0 ? `Confirmar selección (${cnt})` : 'Confirmar selección (0)';
+    }
+
+    function evaluateAnswer() {
+      if (game.answered) return;
+      game.answered = true;
+
+      const q = game.deck[game.index];
+      const correctSet = new Set(q.correct);
+      const selectedArr = [...game.selectedIndices].sort((a, b) => a - b);
+      const isCorrect =
+        selectedArr.length === correctSet.size &&
+        selectedArr.every(i => correctSet.has(i));
+
+      if (isCorrect) {
+        game.hits += 1;
+        game.streak += 1;
+        game.bestStreak = Math.max(game.bestStreak, game.streak);
+        FeedbackFX.correct();
+        document.getElementById('questionCard').classList.add('anim-pop');
+      } else {
+        game.misses += 1;
+        game.streak = 0;
+        FeedbackFX.wrong();
+        document.getElementById('questionCard').classList.add('anim-shake');
+      }
+
+      game.results.push({ q, selected: selectedArr, isCorrect });
+
+      // Update live HUD
+      document.getElementById('hudHits').textContent = game.hits;
+      document.getElementById('hudMisses').textContent = game.misses;
+      document.getElementById('hudStreak').textContent = game.streak;
+      document.getElementById('hudProgressBar').style.width = `${((game.index + 1) / game.deck.length) * 100}%`;
+
+      // Style all option buttons clearly
+      const cont = document.getElementById('optionsContainer');
+      cont.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.disabled = true;
+        const origIdx = Number(btn.getAttribute('data-orig'));
+        const isRight = correctSet.has(origIdx);
+        const wasPicked = game.selectedIndices.has(origIdx);
+        const marker = btn.querySelector('.opt-marker');
+
+        // Reset neutral borders/bg
+        btn.classList.remove(
+          'border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/60',
+          'hover:border-sky-400', 'dark:hover:border-cyan-400',
+          'border-sky-500', 'dark:border-cyan-400', 'bg-sky-50', 'dark:bg-cyan-950/40'
+        );
+
+        if (isRight && wasPicked) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'text-emerald-950', 'dark:text-emerald-100');
+          marker.className = 'opt-marker mt-0.5 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0';
+          marker.textContent = '✓';
+        } else if (isRight && !wasPicked) {
+          btn.classList.add('border-emerald-500', 'border-dashed', 'bg-emerald-50/70', 'dark:bg-emerald-950/35', 'text-emerald-900', 'dark:text-emerald-200');
+          marker.className = 'opt-marker mt-0.5 w-6 h-6 rounded-full bg-emerald-500/20 border-2 border-emerald-500 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-xs font-extrabold shrink-0';
+          marker.textContent = '✓';
+        } else if (!isRight && wasPicked) {
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50', 'text-rose-950', 'dark:text-rose-100');
+          marker.className = 'opt-marker mt-0.5 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0';
+          marker.textContent = '✕';
+        } else {
+          btn.classList.add('border-slate-200/70', 'dark:border-slate-800', 'bg-slate-50/40', 'dark:bg-slate-900/40', 'opacity-55');
+        }
+      });
+
+      // Render immediate feedback card
+      const fb = document.getElementById('feedbackBox');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbSum = document.getElementById('feedbackCorrectSummary');
+      const fbExp = document.getElementById('feedbackExplain');
+
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 border text-xs sm:text-sm space-y-1.5 anim-card bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/45 dark:border-emerald-800/70 dark:text-emerald-100';
+        fbTitle.innerHTML = `<span class="w-5 h-5 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-xs">✓</span><span>¡Respuesta correcta!</span>`;
+        fbSum.classList.add('hidden');
+      } else {
+        fb.className = 'rounded-2xl p-4 border text-xs sm:text-sm space-y-2 anim-card bg-rose-50 border-rose-200 text-rose-900 dark:bg-rose-950/45 dark:border-rose-800/70 dark:text-rose-100';
+        fbTitle.innerHTML = `<span class="w-5 h-5 rounded-full bg-rose-500 text-white inline-flex items-center justify-center text-xs">✕</span><span>Respuesta incorrecta</span>`;
+        const correctTexts = q.correct.map(idx => q.options[idx]);
+        fbSum.textContent = (correctTexts.length > 1 ? 'Respuestas correctas: ' : 'Respuesta correcta: ') + correctTexts.join('  •  ');
+        fbSum.classList.remove('hidden');
+      }
+      fbExp.textContent = q.explanation;
+      fb.classList.remove('hidden');
+
+      // Update Sticky Bottom Dock to Next / Results
+      const btnConf = document.getElementById('btnConfirmMulti');
+      const btnNext = document.getElementById('btnNextQuestion');
+      btnConf.classList.add('hidden');
+      btnNext.classList.remove('hidden');
+      btnNext.disabled = false;
+      const isLast = game.index === game.deck.length - 1;
+      document.getElementById('btnNextLabel').textContent = isLast ? 'Ver puntaje final' : 'Siguiente pregunta';
+      document.getElementById('btnNextArrow').classList.remove('hidden');
+
+      // Smoothly bring feedback into view on mobile screens
+      setTimeout(() => {
+        fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
+    }
+
+    function nextStep() {
+      FeedbackFX.tap();
+      if (game.index < game.deck.length - 1) {
+        game.index += 1;
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      FeedbackFX.fanfare();
+      showScreen('results');
+
+      const total = game.deck.length;
+      const pct = total ? (game.hits / total) * 100 : 0;
+      const grade10 = (pct / 10);
+      saveStats(pct);
+
+      // Ring animation
+      const circ = 2 * Math.PI * 52; // 326.73
+      const ring = document.getElementById('scoreRingProgress');
+      ring.style.strokeDashoffset = circ;
+      ring.className = pct >= 80 ? 'text-emerald-500' : (pct >= 60 ? 'text-amber-500' : 'text-rose-500');
+      setTimeout(() => {
+        ring.style.strokeDashoffset = circ * (1 - pct / 100);
+      }, 90);
+
+      document.getElementById('resPct').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('resGrade').textContent = `Promedio: ${grade10.toFixed(1)} / 10`;
+      document.getElementById('resHits').textContent = `${game.hits} / ${total}`;
+      document.getElementById('resMisses').textContent = game.misses;
+      document.getElementById('resBestStreak').textContent = game.bestStreak;
+      document.getElementById('resTime').textContent = formatTime(game.elapsedSec);
+
+      const badge = document.getElementById('resStatusBadge');
+      const sub = document.getElementById('resSubtitle');
+      if (pct >= 85) {
+        badge.textContent = '★ Excelente — Listo para el parcial';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+        sub.textContent = 'Dominás los conceptos teóricos, formas normales y consultas prácticas en MySQL.';
+      } else if (pct >= 60) {
+        badge.textContent = '✓ Aprobado — Buen nivel';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
+        sub.textContent = 'Alcanzás el piso de aprobación (60%). Repasá las preguntas falladas abajo para asegurar un 10.';
+      } else {
+        badge.textContent = '⚠ A reforzar antes del viernes';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300';
+        sub.textContent = 'Usá el botón de repaso de falladas para fijar los puntos débiles y volver a intentar.';
+      }
+
+      // Section Breakdown
+      const secBars = document.getElementById('resSectionBars');
+      const secHtml = [1, 2, 3].map(sNum => {
+        const subset = game.results.filter(r => r.q.section === sNum);
+        if (!subset.length) return '';
+        const ok = subset.filter(r => r.isCorrect).length;
+        const p = (ok / subset.length) * 100;
+        const col = p >= 80 ? 'bg-emerald-500' : (p >= 60 ? 'bg-amber-500' : 'bg-rose-500');
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${SECTION_META[sNum].short}</span>
+              <span class="tabular-nums">${ok}/${subset.length} (${p.toFixed(0)}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full ${col}" style="width:${p}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+      secBars.innerHTML = secHtml;
+
+      // Type Breakdown
+      const typeBars = document.getElementById('resTypeBars');
+      const typeNames = { single: 'Opción Única', multi: 'Selección Múltiple', tf: 'Verdadero / Falso' };
+      const typeHtml = ['single', 'multi', 'tf'].map(tKey => {
+        const subset = game.results.filter(r => r.q.type === tKey);
+        if (!subset.length) return '';
+        const ok = subset.filter(r => r.isCorrect).length;
+        const p = (ok / subset.length) * 100;
+        const col = p >= 80 ? 'bg-sky-500' : (p >= 60 ? 'bg-amber-500' : 'bg-rose-500');
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${typeNames[tKey]}</span>
+              <span class="tabular-nums">${ok}/${subset.length} (${p.toFixed(0)}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full ${col}" style="width:${p}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+      typeBars.innerHTML = typeHtml;
+
+      // Missed Questions Review
+      const missed = game.results.filter(r => !r.isCorrect);
+      const btnRetry = document.getElementById('btnRetryMissed');
+      const missedWrap = document.getElementById('missedReviewWrap');
+
+      if (missed.length > 0) {
+        btnRetry.textContent = `Repasar falladas (${missed.length})`;
+        btnRetry.classList.remove('hidden');
+        missedWrap.classList.remove('hidden');
+        document.getElementById('missedCountPill').textContent = `${missed.length} para reforzar`;
+        document.getElementById('missedList').innerHTML = missed.map(item => {
+          const q = item.q;
+          const userTxt = item.selected.map(i => q.options[i]).join(' • ') || 'Sin selección';
+          const rightTxt = q.correct.map(i => q.options[i]).join(' • ');
+          return `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sky-700 dark:text-cyan-400">${SECTION_META[q.section].short} • Pregunta #${q.id}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">Fallada</span>
+              </div>
+              <p class="font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(q.text)}</p>
+              ${q.code ? `<pre class="p-2.5 rounded-xl bg-sql-bg text-[11px] font-mono overflow-x-auto slim-scroll text-slate-100">${highlightSql(q.code)}</pre>` : ''}
+              <p class="text-rose-600 dark:text-rose-400"><strong>Tu respuesta:</strong> ${escapeHtml(userTxt)}</p>
+              <p class="text-emerald-700 dark:text-emerald-400"><strong>Correcta:</strong> ${escapeHtml(rightTxt)}</p>
+              <p class="text-slate-600 dark:text-slate-300 italic pt-1 border-t border-slate-200/70 dark:border-slate-700/70">${escapeHtml(q.explanation)}</p>
+            </div>
+          `;
+        }).join('');
+      } else {
+        btnRetry.classList.add('hidden');
+        missedWrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. THEME & UI BINDINGS
+    // =========================================================================
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('sqlquiz_theme', isDark ? 'dark' : 'light');
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      document.getElementById('metaThemeColor').setAttribute('content', isDark ? '#0B1120' : '#FFFFFF');
+    }
+
+    function syncControlIcons() {
+      const s = FeedbackFX.isSoundOn();
+      document.getElementById('sndOnIcon').classList.toggle('hidden', !s);
+      document.getElementById('sndOffIcon').classList.toggle('hidden', s);
+      const v = FeedbackFX.isVibOn();
+      document.getElementById('vibOnIcon').classList.toggle('hidden', !v);
+      document.getElementById('vibOffIcon').classList.toggle('hidden', v);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('sqlquiz_theme');
+      const isDark = savedTheme ? savedTheme === 'dark' : true;
+      applyTheme(isDark);
+      syncControlIcons();
+      renderHomeStats();
+
+      // Header toggles
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        FeedbackFX.tap();
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+      document.getElementById('btnSoundToggle').addEventListener('click', () => {
+        FeedbackFX.toggleSound();
+        syncControlIcons();
+      });
+      document.getElementById('btnVibrateToggle').addEventListener('click', () => {
+        FeedbackFX.toggleVib();
+        syncControlIcons();
+      });
+      document.getElementById('btnGoHome').addEventListener('click', () => {
+        FeedbackFX.tap();
+        stopTimer();
+        showScreen('home');
+      });
+
+      // Home Start Modes
+      document.getElementById('btnPlayFull').addEventListener('click', () => startQuiz('full'));
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => startQuiz(card.getAttribute('data-mode')));
+      });
+      document.getElementById('btnClearStats').addEventListener('click', () => {
+        FeedbackFX.tap();
+        localStorage.removeItem('sqlquiz_stats');
+        renderHomeStats();
+      });
+
+      // Collapsible Reference Table Toggle (defaults OPEN on every SQL question)
+      document.getElementById('btnToggleRefTable').addEventListener('click', () => {
+        FeedbackFX.tap();
+        game.refTableOpen = !game.refTableOpen;
+        document.getElementById('refTableBody').classList.toggle('hidden', !game.refTableOpen);
+        document.getElementById('refTableToggleLbl').textContent = game.refTableOpen ? 'Ocultar ▲' : 'Mostrar ▼';
+      });
+
+      // Bottom Dock Controls
+      document.getElementById('btnConfirmMulti').addEventListener('click', evaluateAnswer);
+      document.getElementById('btnNextQuestion').addEventListener('click', nextStep);
+      document.getElementById('btnQuitQuiz').addEventListener('click', () => {
+        FeedbackFX.tap();
+        stopTimer();
+        showScreen('home');
+      });
+
+      // Results Actions
+      document.getElementById('btnPlayAgain').addEventListener('click', () => startQuiz(game.mode));
+      document.getElementById('btnBackMenu').addEventListener('click', () => {
+        FeedbackFX.tap();
+        showScreen('home');
+      });
+      document.getElementById('btnRetryMissed').addEventListener('click', () => {
+        const missedQs = game.results.filter(r => !r.isCorrect).map(r => r.q);
+        if (missedQs.length) startQuiz(game.mode, missedQs);
+      });
+    });
+  </script>
+</body>
+</html>
